@@ -9,7 +9,8 @@ Shader "Custom/HeatVision"
         _UvX ("Mover Uv em X", Range(0, 1)) = 0
         _UvY ("Mover Uv em Y", Range(0, 1)) = 0
         _MainTex ("Main textura", 2D) = "white" {}
-        _EnemyView ("Inimigos", 2D) = "White" {}
+        _EnemyView ("Inimigos", 2D) = "white" {}
+        _ScreenTex ("Textura de Tela", 2D) = "white" {}
 
         [Toggle] _View ("Visualizar Inimigos", Float) = 0
     }
@@ -41,6 +42,9 @@ Shader "Custom/HeatVision"
             TEXTURE2D(_EnemyView);
             SAMPLER(sampler_EnemyView);
 
+            TEXTURE2D(_ScreenTex);
+            SAMPLER(sampler_ScreenTex);
+
             float _R, _G, _B, _Slider, _UvX, _UvY, _View;
 
             float4 Frag (Varyings input) : SV_Target
@@ -51,46 +55,13 @@ Shader "Custom/HeatVision"
 
                 float4 circular = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.texcoord).rgba;
 
-                //Espiral
-                /*
-                float2 uvs = input.texcoord;
+                float4 screen = SAMPLE_TEXTURE2D(_ScreenTex, sampler_ScreenTex, input.texcoord).rgba;
 
-                uvs.x += sin(uvs.y + 0.1 * _Time.y);
-                uvs.y += sin(uvs.x + 0.1 * _Time.y);
-
-                float4 spiral = SAMPLE_TEXTURE2D(_TwrilTex, sampler_TwrilTex, input.texcoord).rgba;
-
-                float4 col = float4(_R, _G, _B, 1);
-
-                col.a = spiral.r;
-
-                return col;
-                */
-
-                //OutLine
-                
-                //TelaPrincipal
-                /*
-                half4 colorO = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord).rgba;
-                half4 colorT = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord - half2(_UvX, _UvY)).rgba;
-                
-
-                half4 colorO = SAMPLE_TEXTURE2D(_EnemyView, sampler_EnemyView, input.texcoord).rgba;
-                half4 colorT = SAMPLE_TEXTURE2D(_EnemyView, sampler_EnemyView, input.texcoord - half2(_UvX, _UvY)).rgba;
-
-
-                half dist = length(colorT - colorO);
-
-                half4 c = (dist > 0.2) ? 0:1;
-
-                c.a = 1.0;
-       
-                return color + lerp(c, colorO, _Slider);
-                */
+                float4 col = float4(_R, _G, _B, (1-circular.a));
 
                 if(_View)
                 {
-                    return color + (eneColor * circular);
+                    return col + color + (eneColor * circular);
                 }
                 else
                 {
